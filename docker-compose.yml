@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - media_data:/data
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./backend
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - .env
+    volumes:
+      - media_data:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  media_data:
